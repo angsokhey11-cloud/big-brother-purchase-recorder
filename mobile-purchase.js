@@ -102,6 +102,8 @@ style.textContent+=`
 #compact footer{margin-bottom:3px;bottom:2px}
 #compact #supplierMeta{margin-top:0}
 }
+/* The desktop date button stays in the hidden grid. Restore the native control here. */
+#buyPanel #purchaseDate{position:static;opacity:1;pointer-events:auto;display:block;min-width:0;min-height:46px;color:#112a4a;background:#f8fbfe;color-scheme:light}
 #buyPanel #fieldsBuy label{min-height:0;margin-top:10px}
 #buyPanel #reconcile p{display:none}
 #buyPanel #reconcile label{display:block}
@@ -157,6 +159,7 @@ $('newItem').onclick=()=>{
 };
 $('reviewBuy').onclick=()=>{
  if(!$('client').value)return $('supplierEdit').click();
+ if(!date.value){$('supplierEdit').click();date.focus();return}
  if(!inv.querySelector('input').value.trim())return $('clientInvoiceNumber').focus();
  if(!$('purchaser').value)return $('purchaser').focus();
  if($('reconcile').open&&(!totals().valid||totals().target<=0||(Math.abs(totals().delta)>10&&!$('reason').value.trim())))return $('matchBuy').click();
@@ -208,6 +211,7 @@ function refresh(){
 const observer=new MutationObserver(refresh);
 for(const id of ['itemsBody','status','client'])observer.observe($(id),{childList:true});
 observer.observe($('saveBtn'),{attributes:true,attributeFilter:['disabled']});
+date.addEventListener('input',refresh);
 for(const el of [date,$('client'),$('paymentType')])el.addEventListener('change',refresh);
 document.querySelectorAll('link[href*="mobile-purchase.css"]').forEach(x=>x.remove());
 document.body.classList.add('compactBuy');
