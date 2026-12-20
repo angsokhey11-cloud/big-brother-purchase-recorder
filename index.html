@@ -1460,6 +1460,8 @@ function renderBootstrap(
   data
 ){
 
+  lastRate=data.lastPurchaseRate||'';
+  initRate();
   clients=
     data.clients
     ||
@@ -1697,7 +1699,7 @@ async function clientChanged(){
         );
 
 
-    window.BBPurchaseCalculatorFlowV1?.renderProducts();
+    initRate();window.BBPurchaseCalculatorFlowV1?.renderProducts();
     status(
       `${catalog.length} products loaded for ${data.client.clientName}.`,
       'success'
@@ -1726,6 +1728,7 @@ function productChanged(){
     );
 
 
+  setLineCurrency($('currency').value);
   $('price').value=
     product
       ?
@@ -1900,8 +1903,9 @@ function addItem(){
 
   // Keep each selected entry separate, just like Sales Support Calculator.
   // Purchase save RPC supports multiple line numbers for the same product.
+  if($('lineCurrency').value==='KHR'&&!(num($('fxRate').value)>0))return alert('Enter the KHR exchange rate.');
   clearMatch();
-  const newLine={
+  clearK();const newLine={currency:$('lineCurrency').value,
     productCode:product.productCode,
     productName:product.productName,
     qty:purchaseQty,
@@ -1970,7 +1974,7 @@ function calculatedLines(){
     );
 
 
-  let running=0,prior=0;
+  let running=0,prior=0,kr=0,kprev=0;const f=fx(),kg=items.filter(isK).reduce((s,l)=>s+l.qty*l.unitPrice,0);
   const t=totals();
   return items.map(
     item=>{
@@ -2002,7 +2006,7 @@ function calculatedLines(){
         );
 
 
-      const allocatedDiscount=
+      let allocatedDiscount=
         subtotal
           >
           0
@@ -2022,6 +2026,7 @@ function calculatedLines(){
           0;
 
 
+      allocatedDiscount=bbPurchaseSubtotal()?num($('discount').value)*amount/bbPurchaseSubtotal():0;
       let inventoryCost=
         Math.max(
           amount
@@ -2031,9 +2036,12 @@ function calculatedLines(){
         );
 
 
-      if(t.valid&&subtotal){
+      if(isK(item)){
+        kr+=amount;const next=Math.round(f.equiv*1e6*kr/kg);inventoryCost=(next-kprev)/1e6;kprev=next;
+      }else if(t.valid&&bbPurchaseSubtotal()){
+
         running+=amount;
-        const next=Math.round(t.target*10000*running/subtotal);
+        const next=Math.round(t.target*10000*running/bbPurchaseSubtotal());
         inventoryCost=(next-prior)/1e6;prior=next;
       }
       const effectiveUnitCost=
@@ -2081,7 +2089,7 @@ function calculatedLines(){
 
 
 let bbDiscountMode='amount';
-function bbPurchaseSubtotal(){return items.reduce((sum,item)=>sum+num(item.qty)*num(item.unitPrice),0);}
+function bbPurchaseSubtotal(){return items.reduce((sum,item)=>sum+(isK(item)?0:num(item.qty)*num(item.unitPrice)),0);}
 function bbSyncDiscount(){
  const subtotal=bbPurchaseSubtotal();
  if(bbDiscountMode==='percent'){
@@ -2094,6 +2102,7 @@ function bbSyncDiscount(){
 }
 
 function renderItems(){
+  drawFX();
   bbSyncDiscount();
 
   const lines=
@@ -2153,15 +2162,15 @@ function renderItems(){
   </td>
 
   <td>
-    ${$('currency').value==='KHR'?'៛':'$'}${costText(item.unitPrice)}
+    ${isK(item)?'៛':'$'}${costText(item.unitPrice)}
   </td>
 
   <td class="effective">
-    ${$('currency').value==='KHR'?'៛':'$'}${costText(item.effectiveUnitCost)}
+    $${costText(item.effectiveUnitCost)}
   </td>
 
   <td class="amount">
-    ${$('currency').value==='KHR'?'៛':'$'}${money(item.amount)}
+    ${isK(item)?money(item.amount,0)+'៛':'$'+money(item.amount)}
   </td>
 
   <td>
@@ -2218,7 +2227,7 @@ function renderItems(){
     );
 
 
-  const grandTotal=totals().target/100;paint();
+  const currencyState=fx();const grandTotal=totals().target/100+currencyState.equiv;paint();
   const totalPurchaseQty=
     lines.reduce(
       (
@@ -2309,9 +2318,7 @@ function renderItems(){
 
 
   $('subtotal').textContent=
-    money(
-      subtotal
-    );
+    '$'+money(bbPurchaseSubtotal());
 
 
   $('inventoryCostTotal').textContent=
@@ -2326,6 +2333,10 @@ function renderItems(){
     );
 
 
+  if(currencyState.has){
+    $('grandTotal').textContent=currencyState.label;
+    $('inventoryCostTotal').textContent=currencyState.error?'Check rate':'$'+money(grandTotal);
+  }
   header();
   $('paymentTypeDisplay').value=
     paymentType;
@@ -2343,6 +2354,7 @@ function renderItems(){
     );
 
 
+  if(currencyState.has)$(paymentType==='Paid'?'amountPaidDisplay':'payableDisplay').value=currencyState.label;
   $('paymentStatusDisplay').value=
 
     paymentType
@@ -2418,6 +2430,7 @@ function reset(){previousSupplier='';
   bbDiscountMode='amount';
 
 
+  clearK();$('kPct').value='';$('kAmt').value='';kMode='amount';initRate();
   $('note').value=
     '';
 
@@ -2518,7 +2531,7 @@ async function save(){
     items.map(
       item=>(
         {
-          productCode:
+          currency:item.currency||'USD',productCode:
             item.productCode,
 
           productName:
@@ -2584,8 +2597,7 @@ async function save(){
                 .value
                 .trim(),
 
-            currency:
-              $('currency').value,
+            currency:'USD',
 
             paymentTerm:
               $('paymentTerm').value,
@@ -2626,7 +2638,7 @@ async function save(){
 
       +
 
-      `Grand Total: ${$('currency').value==='KHR'?'៛':'$'}${money(result.grandTotal)}\n`
+      `Grand Total: ${result.fx?fx().label:'$'+money(result.grandTotal)}\n`
 
       +
 
@@ -2747,7 +2759,7 @@ $('itemsBody')
       ){
 
         const removed=Number(button.dataset.i);
-        clearMatch();items.splice(removed,1);
+        clearMatch();clearK();items.splice(removed,1);if(!items.some(isK)){$('kAmt').value='';$('kPct').value=''}
         if(Number.isInteger(window.bbPurchaseEditIndex)&&window.bbPurchaseEditIndex>=0){
           if(window.bbPurchaseEditIndex===removed){
             window.bbPurchaseEditIndex=-1;
@@ -2854,14 +2866,14 @@ find.onkeydown=e=>{
 };
 document.addEventListener('pointerdown',e=>{if(!entry.firstElementChild.contains(e.target))opts.replaceChildren()});
 function preview(){
- $('preview').textContent=$('product').value?'Receive '+qtyText(num($('qty').value)+num($('promotionQty').value))+' '+$('unit').value+'  ·  '+$('currency').value+' '+money(num($('qty').value)*num($('price').value)):'';
+ $('preview').textContent=$('product').value?'Receive '+qtyText(num($('qty').value)+num($('promotionQty').value))+' '+$('unit').value+'  ·  '+$('lineCurrency').value+' '+money(num($('qty').value)*num($('price').value)):'';
 }
 for(const id of ['qty','promotionQty','price']){
  $(id).onfocus=()=>$(id).select();
  $(id).oninput=preview;
  $(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(id==='price')$('addBtn').click();else $('price').focus()}};
 }
-function closeLine(){
+function closeLine(){setLineCurrency($('currency').value);
  sheet.close();window.bbPurchaseEditIndex=-1;clearProductEntry();find.value='';opts.replaceChildren();$('addBtn').textContent='+ Add';preview();
 }
 sheet.oncancel=closeLine;$('cancelLine').onclick=closeLine;
@@ -2869,7 +2881,7 @@ $('openLine').onclick=()=>{sheet.showModal();find.focus()};
 window.BBPurchaseCalculatorFlowV1={
  afterAdd(){closeLine();if(!mobile.matches){find.focus();opts.replaceChildren()}},
  afterReset(){info.classList.remove('folded');closeLine();clearMatch()},
- startEdit(){if(mobile.matches)sheet.showModal();find.value=$('product').selectedOptions[0].textContent;opts.replaceChildren();$('qty').focus();$('qty').select();$('addBtn').textContent='Save item';preview()},
+ startEdit(){setLineCurrency(items[window.bbPurchaseEditIndex].currency);if(mobile.matches)sheet.showModal();find.value=$('product').selectedOptions[0].textContent;opts.replaceChildren();$('qty').focus();$('qty').select();$('addBtn').textContent='Save item';preview()},
  showSelection(){if(!$('product').value)closeLine()},
  renderProducts(){if(document.activeElement===find)list()}
 };
@@ -2896,6 +2908,9 @@ $('target').oninput=renderItems;
 $('reconcile').ontoggle=()=>{if(!$('reconcile').open)clearMatch();renderItems()};
 for(const k of ['discount','discountPercent'])$(k).onblur=()=>{if($(k).value!==''&&Number($(k).value)===0)$(k).value=''};
 async function review(){
+ const f=fx();
+ if(f.error)return alert('Check KHR rate, discount and invoice total.');
+ if(f.large&&!$('kReason').value.trim())return alert('Enter the KHR adjustment reason.');
  const {base,target,valid,delta}=totals();
  if($('product').value||window.bbPurchaseEditIndex>=0)return alert('Add or cancel the open product first.');
  if($('reconcile').open&&(!valid||target<=0))return alert('Enter a positive supplier total with up to two decimals.');
@@ -2903,13 +2918,14 @@ async function review(){
  if(Math.abs(delta)>10&&!$('reason').value.trim())return alert('Enter a reason for the adjustment.');
  if(!date.value)return alert('Choose a purchase date.');
  const msg=[dateLabel(),$('client').selectedOptions[0].textContent+' · '+$('clientInvoiceNumber').value,
- ...items.map(p=>p.productName+'  '+p.qty+' × '+p.unitPrice+' + '+p.promotionQty+' promo'),
+ ...items.map(p=>p.productName+'  '+p.qty+' × '+p.currency+' '+p.unitPrice+' + '+p.promotionQty+' promo'),
  'Discount '+money(num($('discount').value)),'Calculated '+money(base/100),'Adjustment '+money(delta/100)+' '+$('reason').value.trim(),
- $('paymentType').value+' · '+$('currency').value+' '+money(target/100),'Complete purchase?'].join('\n');
+ ...(f.has?['KHR discount '+f.disc+' · adjustment '+f.delta,'1 USD = '+f.rate+' KHR','Inventory USD '+money(target/100+f.equiv)]:[]),
+ $('paymentType').value+' · '+f.label,'Complete purchase?'].join('\n');
  const dialog=document.createElement('dialog');
  dialog.innerHTML='<h2>Review purchase</h2><div id="check"></div><form method="dialog" class="actions"><button value="cancel" class="secondary">Back</button><button class="primary" value="ok">Complete purchase</button></form>';
  dialog.querySelector('#check').textContent=msg;
- if(Math.abs(delta)>10){
+ if(Math.abs(delta)>10||f.large){
    const confirmBox=document.createElement('label');
    confirmBox.innerHTML='<input type="checkbox" required style="min-height:0;width:auto"> I confirm this adjustment to inventory cost';
    dialog.querySelector('form').before(confirmBox);
@@ -2919,7 +2935,7 @@ async function review(){
  document.body.append(dialog);dialog.showModal();
  await new Promise(done=>dialog.onclose=done);dialog.remove();
  if(dialog.returnValue!=='ok')return;
- return {supplierTotal:valid?target/100:null,calculatedTotal:base/100,adjustmentReason:valid?$('reason').value.trim():'',adjustmentConfirmed:true};
+ return {purchaseRate:f.has?f.rate:null,discountKHR:f.disc,calculatedKHR:f.base,supplierTotalKHR:f.has?f.total:null,supplierTotal:valid?target/100:null,calculatedTotal:base/100,adjustmentReason:[valid?$('reason').value.trim():'',f.has?$('kReason').value.trim():''].filter(Boolean).join(' / '),adjustmentConfirmed:true};
 }
 function dateLabel(){
  const iso=$('purchaseDate').value;
@@ -2941,6 +2957,64 @@ function header(){
  fold.textContent=($('client').selectedOptions[0]?.textContent||'Purchase information')+' · '+dateLabel()+' ▾';
  dock.textContent='Review totals   ·   '+$('currency').value+' '+$('grandTotal').textContent;
 }
+let lastRate='', kMode='amount';
+const fxPrice=$('price').parentElement;
+fxPrice.insertAdjacentHTML('afterbegin','<select aria-label="Line currency" id="lineCurrency"><option>USD</option><option>KHR</option></select>');
+fxPrice.querySelector('label').textContent='Price';
+entry.insertAdjacentHTML('beforeend','<label id="entryRateLabel" hidden>1 USD in KHR <input inputmode="decimal" id="entryRate" placeholder="Enter rate"></label>');
+summary.querySelector('.section-title').insertAdjacentHTML('afterend',`
+<section id="fxBox" hidden>
+<label>1 USD in KHR<input id="fxRate" inputmode="decimal" placeholder="Enter rate"></label>
+<div class="srow">Subtotal KHR <strong id="kSub"></strong></div>
+<div id="kDiscount"><label>Discount KHR</label><div style="display:flex;gap:6px"><input aria-label="KHR discount percent" placeholder="%" inputmode="decimal" id="kPct"><input aria-label="KHR discount amount" placeholder="៛" inputmode="numeric" id="kAmt"></div></div>
+<details id="kMatch"><summary>Reconcile KHR</summary><label>Invoice total ៛<input inputmode="numeric" id="kTarget"></label><div id="kDiff"></div><label id="kReasonLabel" hidden>Reason required<input id="kReason" maxlength="200"></label></details>
+<strong id="kTotal"></strong>
+</section>`);
+const fxStyle=document.createElement('style');
+fxStyle.textContent='#lineCurrency{width:100%;padding:3px;min-height:32px;color:#154a9d;font-size:14px;margin-bottom:4px}#entryRateLabel{grid-column:1/-1}#fxBox{background:#eff6ff;padding:10px;border-radius:10px;margin-bottom:8px}#kTotal{display:block;color:#174a91;margin-top:6px}#fxBox input{min-width:0}#fxBox summary{cursor:pointer}';
+document.head.append(fxStyle);
+const isK=i=>i.currency==='KHR';
+function setLineCurrency(c){
+ $('lineCurrency').value=c==='KHR'?'KHR':'USD';
+ $('entryRateLabel').hidden=c!=='KHR';
+ $('entryRate').value=$('fxRate').value;
+}
+function initRate(){lastRate=String(lastRate||'');$('fxRate').value=lastRate;setLineCurrency($('currency').value)}
+function clearK(){
+ for(const id of ['kTarget','kReason'])$(id).value='';
+ $('kMatch').open=false;
+}
+function fx(){
+ const has=items.some(isK), usd=items.some(i=>!isK(i));
+ const sub=Math.round(items.filter(isK).reduce((a,l)=>a+l.qty*l.unitPrice,0));
+ const rate=Number($('fxRate').value), disc=num($('kAmt').value),base=sub-disc;
+ const raw=$('kMatch').open?$('kTarget').value.trim():'';
+ const total=raw?num(raw):base,delta=total-base;
+ const error=has&&(!Number.isFinite(rate)||rate<=0||!/^\d+(\.\d+)?$/.test($('fxRate').value)||!/^\d*$/.test($('kAmt').value)||!/^\d*(\.\d+)?$/.test($('kPct').value)||num($('kPct').value)>100||!/^\d*$/.test(raw)||total<=0||disc>sub||Math.round(total*100/rate)<1);
+ const equiv=has&&!error?cents(total/rate)/100:0;
+ const label=[usd?'$'+money(totals().target/100):'',has?money(total,0)+'៛':''].filter(Boolean).join(' + ');
+ return {has,usd,rate,sub,base,disc,total,delta,error,equiv,label,large:has&&Math.abs(delta)>rate*.1};
+}
+function drawFX(){
+ if(kMode==='percent')$('kAmt').value=$('kPct').value?String(Math.round(fx().sub*num($('kPct').value)/100)):'';
+ else $('kPct').value=fx().sub&&num($('kAmt').value)?String(+(num($('kAmt').value)*100/fx().sub).toFixed(4)):'';
+ const f=fx();
+ $('fxBox').hidden=!f.has;
+ $('kSub').textContent=money(f.sub,0)+'៛';
+ $('kReasonLabel').hidden=!f.large;
+ $('kDiff').textContent='Adjustment '+money(f.delta,0)+'៛';
+ $('kTotal').textContent=f.error?'Check rate and KHR amounts':money(f.total,0)+'៛ · $'+money(f.equiv);
+ const hideUSD=f.has&&!f.usd;
+ for(const row of [$('subtotal').parentElement,$('base').parentElement,$('reconcile'),summary.querySelector('#discount')?.closest('.srow')])if(row)row.hidden=hideUSD;
+}
+$('lineCurrency').onchange=()=>{setLineCurrency($('lineCurrency').value);$('price').value='';$('price').focus();preview()};
+for(const id of ['fxRate','entryRate'])$(id).oninput=()=>{
+ $(id==='fxRate'?'entryRate':'fxRate').value=$(id).value;renderItems();preview();
+};
+for(const id of ['kAmt','kPct'])$(id).oninput=()=>{kMode=id==='kPct'?'percent':'amount';clearK();renderItems()};
+$('kTarget').oninput=renderItems;
+$('kMatch').ontoggle=()=>{if(!$('kMatch').open)clearK();renderItems()};
+
 date.onchange=header;header();
 $('client').addEventListener('change',header);
 $('openLine').addEventListener('click',()=>{if($('client').value)info.classList.add('folded')});
@@ -3033,4 +3107,5 @@ else start();
 </script>
 </body>
 </html>
+
 

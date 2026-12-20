@@ -27,14 +27,14 @@ async function assertPermission(){const p=await rpc('bb_current_access_profile')
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
 try{
   await assertPermission();
-  const response=await fetch('index.html?v=20261220-reconcile-f63029c',{cache:'default'});
+  const response=await fetch('index.html?v=20261220-currency1',{cache:'default'});
   if(!response.ok)throw new Error('Could not load Purchase Recorder source.');
   let html=await response.text();
   const headClose=html.toLowerCase().indexOf('</head>');
   if(headClose<0)throw new Error('Purchase Recorder source is missing </head>.');
   const bodyClose=html.toLowerCase().lastIndexOf('</body>');
   if(bodyClose<0)throw new Error('Purchase Recorder source is missing </body>.');
-  html=html.slice(0,bodyClose)+'<script src="mobile-purchase.js?v=20261220-date-v3"><\/script>\n'+html.slice(bodyClose);
+  html=html.slice(0,bodyClose)+'<script src="mobile-purchase.js?v=20261220-currency1"><\/script>\n'+html.slice(bodyClose);
   html=html.replace('<title>BIG BROTHER — Purchase Recorder</title>','<title>BIG BROTHER — Create Purchase Mobile</title>');
   document.open();document.write(html);document.close();
 }catch(error){

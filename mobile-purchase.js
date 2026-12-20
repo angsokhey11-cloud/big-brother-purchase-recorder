@@ -1,6 +1,6 @@
 /* Mobile layout uses the recorder's original controls, validation and save flow. */
 (()=>{
-if(typeof calculatedLines!=='function'||!$('find'))return;
+if(typeof fx!=='function'||typeof calculatedLines!=='function'||!$('find'))return;
 const root=document.createElement('main');
 root.id='compact';
 const icon=(path)=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -17,7 +17,7 @@ root.innerHTML=`
 <button class="pair" id="summaryBuy" aria-expanded="false"><h2>Purchase summary</h2>${icon('M6 9l6 6 6-6')}</button>
 <div id="extraBuy" hidden></div>
 <div class="pair rule"><span>Subtotal</span><strong id="subBuy"></strong></div>
-<div id="choicesBuy"><button id="offBuy">${icon('M3 3h9l10 10-9 9L3 12z M8 7a1 1 0 1 0 .01 0')}<span>Add discount</span></button>
+<label id="mobileRate" hidden>1 USD in KHR</label><div id="choicesBuy"><button id="offBuy">${icon('M3 3h9l10 10-9 9L3 12z M8 7a1 1 0 1 0 .01 0')}<span>Add discount</span></button>
 <button id="matchBuy">${icon('M12 3v18M7 21h10M3 7l9-2 9 2M5 7l-4 8h8L5 7M19 7l-4 8h8z')}<span>Reconcile total</span></button></div>
 <div id="adjustBuy"></div>
 <button class="pair rule" id="termsBuy"><strong></strong><b></b>${arrow}</button>
@@ -110,8 +110,10 @@ style.textContent+=`
 #buyPanel #reconcile [hidden]{display:none!important}
 #compact button:disabled{opacity:.55}
 `;
+style.textContent+='#mobileRate{display:flex;align-items:center;gap:10px}#mobileRate input{flex:1}#buyPanel #kMatch summary{display:none}#entryRateLabel{margin:0}';
 document.head.append(style);
 document.body.append(root,panel);
+$('mobileRate').append($('fxRate'));
 const fields=$('fieldsBuy'), done=$('doneBuy');
 const [inv,person]=$('requiredBuy').children;
 inv.append($('clientInvoiceNumber'));person.append($('purchaser'));
@@ -144,12 +146,13 @@ $('supplierEdit').onclick=()=>displayPanel('Purchase information',[['Supplier',$
 $('summaryBuy').onclick=()=>{
  const x=$('extraBuy');x.hidden=!x.hidden;$('summaryBuy').setAttribute('aria-expanded',String(!x.hidden));
 };
-$('offBuy').onclick=()=>displayPanel('Discount',[['Percentage (%)',$('discountPercent')],['Amount ('+$('currency').value+')',$('discount')]]);
+$('offBuy').onclick=()=>displayPanel('Discount',[...(fx().usd?[['USD discount (%)',$('discountPercent')],['USD discount',$('discount')]]:[]),...(fx().has?[['',$('kDiscount')]]:[])]);
 $('matchBuy').onclick=()=>{
- $('reconcile').open=true;
- displayPanel('Reconcile total',[['',$('reconcile')]],'<button id="dropBuy" class="secondary">Remove adjustment</button>');
- $('dropBuy').onclick=()=>{clearMatch();panel.close();renderItems()};
- panel.addEventListener('close',()=>{if(!$('target').value.trim()){clearMatch();renderItems()}},{once:true});
+ $('reconcile').open=fx().usd;
+ $('kMatch').open=fx().has;
+ displayPanel('Reconcile total',[...(fx().usd?[['USD',$('reconcile')]]:[]),...(fx().has?[['KHR',$('kMatch')]]:[])],'<button id="dropBuy" class="secondary">Remove adjustment</button>');
+ $('dropBuy').onclick=()=>{clearMatch();clearK();panel.close();renderItems()};
+ panel.addEventListener('close',()=>{if(!$('target').value.trim())clearMatch();if(!$('kTarget').value.trim())clearK();renderItems()},{once:true});
 };
 $('termsBuy').onclick=()=>displayPanel('Payment',[['Payment type',$('paymentType')],['Payment term',$('paymentTerm')],['Amount paid',$('amountPaidDisplay')],['Payable',$('payableDisplay')]]);
 $('noteBuy').onclick=()=>displayPanel('Purchase note',[['',$('note')]]);
@@ -162,6 +165,7 @@ $('reviewBuy').onclick=()=>{
  if(!date.value){$('supplierEdit').click();date.focus();return}
  if(!inv.querySelector('input').value.trim())return $('clientInvoiceNumber').focus();
  if(!$('purchaser').value)return $('purchaser').focus();
+ if(fx().large&&!$('kReason').value.trim())return $('matchBuy').click();
  if($('reconcile').open&&(!totals().valid||totals().target<=0||(Math.abs(totals().delta)>10&&!$('reason').value.trim())))return $('matchBuy').click();
  $('saveBtn').click();
 };
@@ -179,7 +183,7 @@ $('rowsBuy').onclick=e=>{
  if(!mobile.matches){sheet.append(entry);sheet.showModal()}
  $('itemsBody').querySelector('[data-edit="'+row.dataset.row+'"]')?.click();
  const line=calculatedLines()[Number(row.dataset.row)];
- detail.textContent=line.productCode+' · Current effective cost '+$('currency').value+' '+costText(line.effectiveUnitCost);
+ detail.textContent=line.productCode+' · Current effective cost USD'+' '+costText(line.effectiveUnitCost);
  detail.hidden=false;
  remove.hidden=false;
 };
@@ -190,20 +194,24 @@ function refresh(){
  $('supplierName').textContent=name[0];
  $('supplierMeta').textContent=[name[1]||client?.clientCode,$('purchaseId').value,dateLabel()].filter(Boolean).join(' · ');
  $('cc').textContent=$('currency').value;
- const symbol=$('currency').value==='KHR'?'៛':'$';
+ const symbol='$';
+ const f=fx();$('mobileRate').hidden=!f.has;
+ $('cc').textContent=f.has?(f.usd?'USD + KHR':'KHR'):'USD';
  const fmt=x=>symbol+money(x);
  if($('purchaser').options[0]&&$('purchaser').options[0].textContent!=='Select')$('purchaser').options[0].textContent='Select';
  $('countBuy').textContent='Products ('+items.length+')';
- $('rowsBuy').innerHTML=calculatedLines().map((l,i)=>`<button class="productBuy" data-row="${i}"><span>${esc(l.productName)}<small>${qtyText(l.purchaseQty)} ${esc(l.unit)} × ${symbol}${costText(l.unitPrice)}${l.promotionQty?' + '+qtyText(l.promotionQty)+' promo':''}</small></span><span>${fmt(l.amount)}<small>Receive ${qtyText(l.totalReceiveQty)} ${esc(l.unit)}</small></span>${arrow}</button>`).join('');
- $('subBuy').textContent=symbol+$('subtotal').textContent;
+ $('rowsBuy').innerHTML=calculatedLines().map((l,i)=>`<button class="productBuy" data-row="${i}"><span>${esc(l.productName)}<small>${qtyText(l.purchaseQty)} ${esc(l.unit)} × ${isK(l)?'៛':'$'}${costText(l.unitPrice)}${l.promotionQty?' + '+qtyText(l.promotionQty)+' promo':''}</small></span><span>${isK(l)?money(l.amount,0)+'៛':fmt(l.amount)}<small>Receive ${qtyText(l.totalReceiveQty)} ${esc(l.unit)}</small></span>${arrow}</button>`).join('');
+ $('subBuy').textContent=[f.usd?$('subtotal').textContent:'',f.has?money(f.sub,0)+'៛':''].filter(Boolean).join(' + ')||'$0.00';
  const t=totals(),discount=num($('discount').value);
- $('adjustBuy').textContent=[discount?'Discount  −'+fmt(discount):'',t.valid?'Adjustment  '+(t.delta>0?'+':'')+fmt(t.delta/100):''].filter(Boolean).join('\n');
- $('extraBuy').textContent=['Purchase qty  '+$('purchaseQtyTotal').textContent,num($('promotionQtyTotal').textContent.replaceAll(',',''))?'Promo  '+$('promotionQtyTotal').textContent:'','Received  '+$('receiveQtyTotal').textContent,'Calculated total  '+fmt(t.base/100),'Net inventory cost  '+fmt(t.target/100),'Grand total  '+fmt(t.target/100)].filter(Boolean).join('\n');
+ $('adjustBuy').textContent=[f.has&&f.disc?'Discount −'+money(f.disc,0)+'៛':'',f.has&&f.delta?'Adjustment '+money(f.delta,0)+'៛':'',discount?'Discount  −'+fmt(discount):'',t.valid?'Adjustment  '+(t.delta>0?'+':'')+fmt(t.delta/100):''].filter(Boolean).join('\n');
+ $('extraBuy').textContent=['Purchase qty  '+$('purchaseQtyTotal').textContent,num($('promotionQtyTotal').textContent.replaceAll(',',''))?'Promo  '+$('promotionQtyTotal').textContent:'','Received  '+$('receiveQtyTotal').textContent,'Calculated total  '+fmt(t.base/100),'Net inventory cost  '+fmt(t.target/100+f.equiv),'Grand total  '+f.label].filter(Boolean).join('\n');
  $('termsBuy').firstElementChild.textContent=[$('paymentType').value,$('paymentTerm').value.replace(/days/i,'days')].filter(Boolean).join(' · ');
  const badge=$('termsBuy').querySelector('b');
  badge.textContent=$('paymentStatusDisplay').value;badge.classList.toggle('paid',badge.textContent==='Paid');
  $('noteBuy').lastElementChild.textContent=$('note').value.trim()||'+ Add note';
- $('dueBuy').textContent=symbol+$('payableDisplay').value;
+ $('dueBuy').textContent=f.has&&$('paymentType').value==='Credit'?f.label:symbol+$('payableDisplay').value;
+ $('dueBuy').style.fontSize=f.has?'16px':'';
+ $('dueBuy').style.display='block';
  $('messageBuy').textContent=$('status').classList.contains('success')?'':$('status').textContent;
  $('reviewBuy').disabled=$('saveBtn').disabled;
  root.inert=busy;
@@ -217,3 +225,4 @@ document.querySelectorAll('link[href*="mobile-purchase.css"]').forEach(x=>x.remo
 document.body.classList.add('compactBuy');
 refresh();
 })();
+
