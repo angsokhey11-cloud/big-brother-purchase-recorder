@@ -34,7 +34,7 @@ try{
   if(headClose<0)throw new Error('Purchase Recorder source is missing </head>.');
   const bodyClose=html.toLowerCase().lastIndexOf('</body>');
   if(bodyClose<0)throw new Error('Purchase Recorder source is missing </body>.');
-  html=html.slice(0,bodyClose)+'<script src="mobile-purchase.js?v=20261220-compact-v2"><\/script>\n'+html.slice(bodyClose);
+  html=html.slice(0,bodyClose)+'<script src="mobile-purchase.js?v=20261220-date-v3"><\/script>\n'+html.slice(bodyClose);
   html=html.replace('<title>BIG BROTHER — Purchase Recorder</title>','<title>BIG BROTHER — Create Purchase Mobile</title>');
   document.open();document.write(html);document.close();
 }catch(error){
