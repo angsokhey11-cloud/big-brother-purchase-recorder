@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BIG BROTHER — Purchase Recorder Supabase DEV</title>
+<title>BIG BROTHER — Purchase Recorder</title>
 
 <style>
 *{
@@ -350,64 +350,71 @@ button{
 
 }
 </style>
-<style id="bbPurchaseCalculatorFlowStyles">
-/* BIG BROTHER · Purchase Calculator-Style Product Entry V1 · 02-Nov-2026
-   Presentation only. The purchase calculations and RPC payload are unchanged. */
-.bb-purchase-picker{border:1px solid #cfdfef;border-radius:14px;padding:13px;background:linear-gradient(135deg,#f6faff,#ffffff);margin:0 0 12px;min-width:0}
-.bb-pick-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.bb-pick-top strong{font-size:13px;color:#17457a;font-weight:900}
-.bb-pick-top small{font-size:10px;color:#718399;font-weight:800}
-.bb-pick-search{display:flex;align-items:center;gap:8px;border:1px solid #c6d9ee;border-radius:10px;background:#fff;padding:2px 10px;margin:0 0 11px}
-.bb-pick-search svg{width:18px;height:18px;flex:none;color:#557fa7}
-.bb-pick-search input{border:0!important;box-shadow:none!important;background:transparent!important;outline:0!important;font-size:13px!important;min-height:41px!important;padding:7px 2px!important}
-.bb-pick-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;max-height:240px;overflow:auto;padding:2px;align-content:start}
-.bb-pick-tile{border:1px solid #d8e5f1;background:#fff;border-radius:10px;padding:10px 8px;min-width:0;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:6px;text-align:left;cursor:pointer;color:#173a64;transition:background .12s,border-color .12s,box-shadow .12s}
-.bb-pick-tile:hover{border-color:#5a9ad3;background:#f0f7ff;box-shadow:0 4px 10px #17457a12}
-.bb-pick-tile.active{background:#e5f1ff;border-color:#2273bb;box-shadow:inset 0 0 0 1px #2273bb}
-.bb-pick-tile:focus-visible{outline:3px solid #4e9ef6;outline-offset:2px}
-.bb-pick-name{font-size:11px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
-.bb-pick-foot{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:9px;color:#768a9f;min-width:0}
-.bb-pick-foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bb-pick-foot b{font-size:10px;color:#2163a5;font-weight:900;white-space:nowrap}
-.bb-pick-empty{grid-column:1/-1;padding:18px;border:1px dashed #cadcec;border-radius:10px;text-align:center;color:#70849a;font-size:12px}
-.bb-pick-selection{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:10px 10px 0 0;background:#eaf4ff;border:1px solid #c9def4;border-bottom:0}
-.bb-pick-selection strong{font-size:12px;color:#17457a;overflow-wrap:anywhere}
-.bb-pick-selection small{font-size:10px;color:#5e7890}
-.bb-pick-selection button{background:#fff;border:1px solid #c8dbec;padding:6px 9px;color:#315c84;font-size:10px}
-.bb-purchase-entry{display:grid!important;grid-template-columns:1fr 1fr 1.3fr .95fr .75fr auto!important;gap:9px!important;align-items:end!important;border:1px solid #c9def4;background:#f8fbff;padding:12px;border-radius:0 0 11px 11px;margin-bottom:12px!important;min-width:0}
-.bb-purchase-entry[hidden],.bb-pick-selection[hidden]{display:none!important}
-.bb-purchase-entry>div:first-child{display:none!important}
-.bb-purchase-entry>div{min-width:0}
-.bb-purchase-entry label{font-size:10px;color:#415d7b}
-.bb-purchase-entry input{font-size:13px;min-height:42px}
-.bb-purchase-entry #addBtn{min-height:42px;white-space:nowrap}
-.bb-purchase-entry.bb-editing{border-color:#e5b35c;background:#fff9ed}
-.bb-purchase-entry.bb-editing+#bbPurchaseEditHelp{color:#8c611a}
-.bb-purchase-help{font-size:10px;color:#7890a7;margin:-6px 0 12px}
-.bb-purchase-list-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px;color:#17457a;font-size:13px;font-weight:900}
-.bb-purchase-list-title .bb-line-count{font-size:11px;color:#5c738b;font-weight:800}
-#itemsBody .bb-line-edit{padding:6px 9px;font-size:11px;margin:0 5px 0 0;border:1px solid #b9d6f1;background:#f0f7ff;color:#1b5d99}
-#itemsBody .bb-line-edit:hover{background:#e0f0ff}
-#itemsBody .bb-row-editing{background:#fff9e8}
-.bb-purchase-entry input:focus-visible,.bb-pick-search:focus-within{outline:2px solid #3c94e0;outline-offset:1px}
-@media(max-width:1280px){.bb-pick-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.bb-purchase-entry{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}}
-@media(max-width:900px){.bb-pick-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.bb-purchase-entry{grid-template-columns:repeat(3,minmax(0,1fr))!important}.bb-purchase-entry #addBtn{grid-column:1/-1;width:100%}}
-@media(max-width:620px){
- .bb-purchase-picker{padding:9px;margin-bottom:8px;border-radius:11px}
- .bb-pick-top{margin-bottom:7px}.bb-pick-top strong{font-size:11px}
- .bb-pick-search{margin-bottom:8px}.bb-pick-search input{font-size:13px!important;min-height:39px!important}
- .bb-pick-tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:208px;gap:5px}
- .bb-pick-tile{min-height:68px;padding:7px 6px;gap:4px}
- .bb-pick-name{font-size:10px}.bb-pick-foot{font-size:8px}.bb-pick-foot b{font-size:9px}
- .bb-pick-selection{padding:8px}.bb-pick-selection strong{font-size:11px}.bb-pick-selection small{font-size:9px}
- .bb-purchase-entry{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:9px!important;gap:7px!important}
- .bb-purchase-entry #addBtn{grid-column:1/-1!important;width:100%!important}
- .bb-purchase-help{font-size:9px}
- #itemsBody .bb-line-edit{min-height:30px!important;font-size:9px!important;padding:5px 7px!important}
- #itemsBody>tr>td:nth-child(11){display:flex!important;gap:4px!important;align-items:center!important}
+<style>
+:root{--blue:#164ab2}
+body{font:14px Inter,Arial,sans-serif;color:#142c51;font-variant-numeric:tabular-nums}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:14px;max-width:none;padding:18px}
+.page>*{min-width:0}.top,.page>.card:first-of-type,.page>div:nth-child(2){grid-column:1/-1}
+.top,.card{margin:0}.top{align-items:center}
+aside{position:sticky;top:8px;align-self:start;display:grid;gap:10px}
+aside .grid{grid-template-columns:1fr 1fr}
+.srow{gap:5px;align-items:center;padding:10px 0}
+.srow.total{background:#edf4ff;padding:12px;border-radius:8px}
+summary{color:var(--blue);cursor:pointer;font-weight:700;padding:12px 0}
+[hidden],#openLine,.status.success{display:none!important}
+.primary{background:#1653d4;color:white}
+button,input,select{min-height:40px}
+input:focus,select:focus{outline:2px solid #3974f6}
+.addline{display:grid;grid-template-columns:minmax(160px,3fr) 1fr 1fr 1.3fr auto auto;align-items:end;gap:8px;padding:12px;background:#eff5ff;border-radius:12px}
+.addline>div{min-width:0}.addline>div:first-child{position:relative}
+.addline>div:nth-child(5),.addline>div:nth-child(6){display:none}
+#preview{grid-column:1/-1;color:#087444;font-weight:700}
+#options{position:absolute;top:100%;z-index:10;background:white;max-height:225px;overflow:auto;width:100%;box-shadow:0 8px 22px #142c5133}
+#options button{display:block;text-align:left;background:white;color:#152e52;width:100%;border-radius:0}
+#options button.chosen,#options button:hover{background:#dceaff}
+.tablewrap{margin:14px 0}table{min-width:0;width:100%}
+th,td{padding:10px 6px;white-space:normal;font-size:13px;text-align:right}
+td:nth-child(2),th:nth-child(2){text-align:left;overflow-wrap:anywhere}
+td:nth-child(6){color:#087444}td button{padding:6px}
+.summary-grid{display:block}#saveBtn{flex:1}
+dialog{border:0;border-radius:18px;padding:14px;width:min(95%,440px);color:#182e52}
+dialog::backdrop{background:#11294966}
+#check{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+@media(min-width:1231px) and (max-height:950px){aside{position:static}}
+@media(max-width:1230px){.page{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-template-columns:1fr 1fr}.summary{grid-row:span 2}}
+@media(max-width:760px){
+.page{padding:10px;gap:10px}.card{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid>div{min-width:0}h1{font-size:20px}.sub{font-size:10px}
+aside{display:block}aside>.card{margin-bottom:10px}
+#openLine{display:block!important;width:100%}
+dialog:first-of-type{margin:auto auto 0;width:100%;max-width:100%;max-height:94dvh;border-radius:18px 18px 0 0}
+.addline{grid-template-columns:1fr 1fr 1.3fr;background:white;padding:4px}
+.addline>div:first-child,#addBtn,#preview{grid-column:1/-1}#preview{grid-row:3;font-size:15px}
+#addBtn,#cancelLine{grid-column:1/-1;min-height:46px}
+.addline label{font-size:11px}input,select{font-size:16px;padding:9px 6px}
+table,tbody{display:block}thead{display:none}tbody tr{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;border-bottom:1px solid #dae3f1}
+tbody td{display:block;padding:2px;border:none;white-space:normal;font-size:13px}
+td:nth-child(2){flex:1}td:nth-child(10){order:-1;width:100%;text-align:right;font-weight:bold}
+td:nth-child(4){flex-basis:100%;text-align:left}
+td:nth-child(4):before{content:'Qty '}td:nth-child(5):before{content:'Promo +'}td:nth-child(6):before{content:'Received '}td:nth-child(8):before{content:'Price '}td:nth-child(9):before{content:'Cost '}
+td:last-child{width:100%;text-align:right}.qbox{padding:6px}.qbox strong{font-size:14px}
 }
-@media(max-width:380px){.bb-pick-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-
+#fold,#dock{display:none}
+.grid>div:has(#purchaseDate){position:relative}
+#purchaseDate{position:absolute;width:100%;bottom:0;left:0;opacity:0;pointer-events:none}
+#purchaseDate:focus+#dateLabel{outline:2px solid #1653d4}
+#dateLabel{width:100%;background:white;text-align:left;border:1px solid #cbd5e1;color:#193556}
+#dateLabel:after{content:'▾';float:right}
+@media(max-width:760px){
+#fold{display:block;width:100%;margin-bottom:8px;color:#164ab2}
+.folded>.grid,.folded>.section-title{display:none}
+.qty-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.top{flex-direction:row;align-items:center}.top button{padding:6px}
+#dock{display:block;position:sticky;bottom:8px;z-index:2;padding:14px}
+td:nth-child(2){order:-3;flex-basis:55%}td:nth-child(10){width:auto;order:-2}
+tbody td:first-child:not(:only-child),tbody td:nth-child(3){display:none}
+#dateLabel{padding:8px 3px;font-size:13px}
+}
 </style>
 
 <script src="https://angsokhey11-cloud.github.io/big-brother-dashboard/bb-system-dialog-v1.js?v=20261005-dialog2"></script></head>
@@ -586,7 +593,7 @@ button{
     <div class="promo-note">
 
       <strong>
-        Promotion Qty
+        Promo
       </strong>
 
       is free quantity received because of this Purchase.
@@ -601,7 +608,7 @@ button{
 
       Supplier payable uses Purchase Qty only;
 
-      inventory receives Purchase Qty + Promotion Qty.
+      inventory receives Purchase Qty + Promo.
 
     </div>
 
@@ -623,7 +630,7 @@ button{
       <div>
 
         <label>
-          Purchase Qty *
+          Qty *
         </label>
 
         <input
@@ -640,7 +647,7 @@ button{
       <div>
 
         <label>
-          Promotion Qty
+          Promo
         </label>
 
         <input
@@ -658,7 +665,7 @@ button{
       <div>
 
         <label>
-          Supplier Unit Price *
+          Unit price *
         </label>
 
         <input
@@ -736,7 +743,7 @@ button{
             </th>
 
             <th>
-              Promotion Qty
+              Promo
             </th>
 
             <th>
@@ -794,7 +801,7 @@ button{
         <div class="qbox promo">
 
           <small>
-            Promotion Qty
+            Promo
           </small>
 
           <strong id="promotionQtyTotal">
@@ -844,9 +851,9 @@ button{
 
 
           <span style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-            <input id="discountPercent" type="number" min="0" max="100" step="0.01" value="0" style="width:82px;text-align:right" aria-label="Invoice discount percentage" title="Percentage of invoice subtotal">
+            <input id="discountPercent" type="text" inputmode="decimal" min="0" max="100" step="0.01" value="" style="width:82px;text-align:right" aria-label="Invoice discount percentage" title="Percentage of invoice subtotal">
             <span>%</span>
-            <input id="discount" type="number" min="0" step="0.01" value="0" style="width:115px;text-align:right" aria-label="Invoice discount amount">
+            <input id="discount" type="text" inputmode="decimal" min="0" step="0.01" value="" style="width:115px;text-align:right" aria-label="Invoice discount amount">
           </span>
 
         </div>
@@ -1131,8 +1138,8 @@ function qtyText(
   .toLocaleString(
     'en-US',
     {
-      minimumFractionDigits:2,
-      maximumFractionDigits:2
+      minimumFractionDigits:0,
+      maximumFractionDigits:4
     }
   );
 
@@ -1590,7 +1597,11 @@ async function load(){
 
 
 
+let previousSupplier='';
 async function clientChanged(){
+ if(items.length){$('client').value=previousSupplier;return alert('Clear the purchase before changing supplier.')}
+ previousSupplier=$('client').value;
+ 
 
   const clientId=
     $('client').value;
@@ -1641,6 +1652,7 @@ async function clientChanged(){
       );
 
 
+    if(clientId!==$('client').value)return;
     catalog=
       data.products
       ||
@@ -1810,6 +1822,8 @@ function clearProductEntry(
 
 
 function addItem(){
+  if(!['qty','price','promotionQty'].every(id=>!$(id).validity.badInput&&/^(?:[0-9]+(?:[.][0-9]{0,4})?|[.][0-9]{1,4})?$/.test($(id).value)))return alert('Use positive numbers with up to four decimals.');
+  
 
   const product=
     catalog.find(
@@ -1886,6 +1900,7 @@ function addItem(){
 
   // Keep each selected entry separate, just like Sales Support Calculator.
   // Purchase save RPC supports multiple line numbers for the same product.
+  clearMatch();
   const newLine={
     productCode:product.productCode,
     productName:product.productName,
@@ -1955,6 +1970,8 @@ function calculatedLines(){
     );
 
 
+  let running=0,prior=0;
+  const t=totals();
   return items.map(
     item=>{
 
@@ -2005,7 +2022,7 @@ function calculatedLines(){
           0;
 
 
-      const inventoryCost=
+      let inventoryCost=
         Math.max(
           amount
           -
@@ -2014,6 +2031,11 @@ function calculatedLines(){
         );
 
 
+      if(t.valid&&subtotal){
+        running+=amount;
+        const next=Math.round(t.target*10000*running/subtotal);
+        inventoryCost=(next-prior)/1e6;prior=next;
+      }
       const effectiveUnitCost=
         totalReceiveQty
           >
@@ -2064,10 +2086,10 @@ function bbSyncDiscount(){
  const subtotal=bbPurchaseSubtotal();
  if(bbDiscountMode==='percent'){
   const pct=Math.min(100,Math.max(0,num($('discountPercent').value)));
-  $('discount').value=(Math.round(subtotal*pct)/100).toFixed(2);
+  $('discount').value=pct?(Math.round(subtotal*pct)/100).toFixed(2):'';
  }else{
   const amount=Math.min(subtotal,Math.max(0,num($('discount').value)));
-  $('discountPercent').value=subtotal>0?(amount/subtotal*100).toFixed(4):'0';
+  $('discountPercent').value=subtotal>0&&amount?String(+(amount/subtotal*100).toFixed(4)):'';
  }
 }
 
@@ -2131,15 +2153,15 @@ function renderItems(){
   </td>
 
   <td>
-    $${costText(item.unitPrice)}
+    ${$('currency').value==='KHR'?'៛':'$'}${costText(item.unitPrice)}
   </td>
 
   <td class="effective">
-    $${costText(item.effectiveUnitCost)}
+    ${$('currency').value==='KHR'?'៛':'$'}${costText(item.effectiveUnitCost)}
   </td>
 
   <td class="amount">
-    $${money(item.amount)}
+    ${$('currency').value==='KHR'?'៛':'$'}${money(item.amount)}
   </td>
 
   <td>
@@ -2196,15 +2218,7 @@ function renderItems(){
     );
 
 
-  const grandTotal=
-    Math.max(
-      0,
-      subtotal
-      -
-      discount
-    );
-
-
+  const grandTotal=totals().target/100;paint();
   const totalPurchaseQty=
     lines.reduce(
       (
@@ -2312,6 +2326,7 @@ function renderItems(){
     );
 
 
+  header();
   $('paymentTypeDisplay').value=
     paymentType;
 
@@ -2358,7 +2373,7 @@ function renderItems(){
 
 
 
-function reset(){
+function reset(){previousSupplier='';
 
   items=[];
   window.bbPurchaseEditIndex=-1;
@@ -2398,9 +2413,8 @@ function reset(){
     '<option value="">Select Product</option>';
 
 
-  $('discount').value=
-    '0';
-  $('discountPercent').value='0';
+  $('discount').value='';clearMatch();
+  $('discountPercent').value='';
   bbDiscountMode='amount';
 
 
@@ -2495,6 +2509,11 @@ async function save(){
     );
 
 
+  if(busy)return;
+  const reconciliation=await review();
+  if(!reconciliation||busy)return;
+  one('.page').inert=true;
+  busy=true;
   const payloadItems=
     items.map(
       item=>(
@@ -2542,7 +2561,7 @@ async function save(){
         'bb_purchase_save',
 
         {
-          p_payload:{
+          p_payload:{...reconciliation,
 
             purchaseDate:
               $('purchaseDate').value,
@@ -2603,11 +2622,11 @@ async function save(){
 
     alert(
 
-      `Purchase ${result.purchaseId} saved to Supabase DEV.\n\n`
+      `Purchase ${result.purchaseId} saved.\n\n`
 
       +
 
-      `Grand Total: $${money(result.grandTotal)}\n`
+      `Grand Total: ${$('currency').value==='KHR'?'៛':'$'}${money(result.grandTotal)}\n`
 
       +
 
@@ -2627,7 +2646,7 @@ async function save(){
     );
 
 
-  }finally{
+  }finally{busy=false;one('.page').inert=false;
 
 
     $('saveBtn').disabled=
@@ -2680,12 +2699,12 @@ $('addBtn')
   );
 
 
-$('discountPercent').addEventListener('input',()=>{bbDiscountMode='percent';renderItems();});
+$('discountPercent').addEventListener('input',()=>{clearMatch();bbDiscountMode='percent';renderItems();});
 
 $('discount')
   .addEventListener(
     'input',
-    ()=>{bbDiscountMode='amount';renderItems();}
+    ()=>{clearMatch();bbDiscountMode='amount';renderItems();}
   );
 
 
@@ -2728,7 +2747,7 @@ $('itemsBody')
       ){
 
         const removed=Number(button.dataset.i);
-        items.splice(removed,1);
+        clearMatch();items.splice(removed,1);
         if(Number.isInteger(window.bbPurchaseEditIndex)&&window.bbPurchaseEditIndex>=0){
           if(window.bbPurchaseEditIndex===removed){
             window.bbPurchaseEditIndex=-1;
@@ -2770,164 +2789,164 @@ $('newBtn')
 
 
 
+</script>
+<script>
+const one=s=>document.querySelector(s), mobile=matchMedia('(max-width:760px)');
+const [info,products,payment,actions]=document.querySelectorAll('.card');
+const entry=one('.addline'), summary=one('.summary');
+const side=document.createElement('aside');
+one('.page').append(side);
+side.append(summary,payment,actions);
+summary.classList.add('card');
+summary.insertAdjacentHTML('afterbegin','<div class="section-title">Purchase summary</div>');
+summary.children[2].insertAdjacentHTML('afterend',`
+<div class="srow">Calculated total <b id="base"></b></div>
+<details id="reconcile"><summary>Reconcile total</summary>
+<label>Supplier invoice total<input id="target" maxlength="16" inputmode="decimal" placeholder="Enter invoice total"></label>
+<div class="srow">Adjustment <b id="delta"></b></div>
+<label id="why" hidden>Reason required<input id="reason" maxlength="240" type="text"></label>
+<p class="small">Applies proportionally to inventory cost. Close to remove.</p></details>`);
+one('.promo-note').remove();
+entry.querySelectorAll('label')[0].textContent='Product · ↑ ↓ Enter';
+entry.querySelectorAll('label')[2].textContent='Promo';
+$('clientInvoiceNumber').autocomplete='off';
+one('.pill').remove();
+one('.sub').textContent='BIG BROTHER  /  Purchases';
+$('saveBtn').textContent='Review purchase';
+$('product').hidden=true;
+entry.firstElementChild.insertAdjacentHTML('beforeend','<input id="find" type="search" placeholder="Product name or code" autocomplete="off" aria-label="Find product"><div id="options"></div>');
+entry.insertAdjacentHTML('beforeend','<button class="secondary" id="cancelLine">Cancel</button><small id="preview"></small>');
+entry.insertAdjacentHTML('beforebegin','<button class="primary" id="openLine">+ Add product</button>');
+const sheet=document.createElement('dialog');
+document.body.append(sheet);
+function positionEntry(){
+ if(mobile.matches)sheet.append(entry);
+ else{sheet.close();$('openLine').after(entry)}
+}
+positionEntry();mobile.addEventListener('change',positionEntry);
+const find=$('find'), opts=$('options');
+let selected=0, matches=[];
+function list(){
+ selected=0;
+ matches=catalog.filter(p=>(p.productName+' '+p.productCode).toLowerCase().includes(find.value.trim().toLowerCase()));
+ opts.innerHTML=matches.map((p,i)=>'<button data-index="'+i+'">'+esc(p.productName)+' · '+esc(p.productCode)+'</button>').join('')||'<p> '+($('client').value?'No matching products':'Choose a supplier first')+'</p>';
+ highlight();
+}
+function highlight(){
+ [...opts.children].forEach((el,i)=>el.classList.toggle('chosen',i===selected));
+ opts.children[selected]?.scrollIntoView({block:'nearest'});
+}
+function pick(i){
+ const p=matches[i]; if(!p)return;
+ $('product').value=p.productCode;productChanged();find.value=p.productName;
+ opts.replaceChildren();$('qty').focus();$('qty').select();preview();
+}
+opts.onclick=e=>pick(+e.target.dataset.index);
+find.onclick=()=>{if(!opts.childElementCount)list()};
+find.onfocus=()=>{find.select();list()};
+find.oninput=()=>{$('product').value='';list()};
+find.onkeydown=e=>{
+ if(e.isComposing)return;
+ if(!opts.childElementCount&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){list();e.preventDefault();return}
+ if(e.key==='Enter'){e.preventDefault();pick(selected)}
+ if(e.key==='Escape'||e.key==='Tab')opts.replaceChildren();
+ if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();selected=Math.max(0,Math.min(matches.length-1,selected+(e.key==='ArrowDown'?1:-1)));highlight()}
+};
+document.addEventListener('pointerdown',e=>{if(!entry.firstElementChild.contains(e.target))opts.replaceChildren()});
+function preview(){
+ $('preview').textContent=$('product').value?'Receive '+qtyText(num($('qty').value)+num($('promotionQty').value))+' '+$('unit').value+'  ·  '+$('currency').value+' '+money(num($('qty').value)*num($('price').value)):'';
+}
+for(const id of ['qty','promotionQty','price']){
+ $(id).onfocus=()=>$(id).select();
+ $(id).oninput=preview;
+ $(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(id==='price')$('addBtn').click();else $('price').focus()}};
+}
+function closeLine(){
+ sheet.close();window.bbPurchaseEditIndex=-1;clearProductEntry();find.value='';opts.replaceChildren();$('addBtn').textContent='+ Add';preview();
+}
+sheet.oncancel=closeLine;$('cancelLine').onclick=closeLine;
+$('openLine').onclick=()=>{sheet.showModal();find.focus()};
+window.BBPurchaseCalculatorFlowV1={
+ afterAdd(){closeLine();if(!mobile.matches){find.focus();opts.replaceChildren()}},
+ afterReset(){info.classList.remove('folded');closeLine();clearMatch()},
+ startEdit(){if(mobile.matches)sheet.showModal();find.value=$('product').selectedOptions[0].textContent;opts.replaceChildren();$('qty').focus();$('qty').select();$('addBtn').textContent='Save item';preview()},
+ showSelection(){if(!$('product').value)closeLine()},
+ renderProducts(){if(document.activeElement===find)list()}
+};
+function clearMatch(){
+ $('target').value='';$('reason').value='';$('reconcile').open=false;
+}
+function cents(x){return Math.round((x+Number.EPSILON*Math.abs(x))*100)}
+function totals(){
+ const base=Math.max(0,cents(bbPurchaseSubtotal()-num($('discount').value)));
+ const raw=$('reconcile').open?$('target').value.trim():'';
+ const valid=/^\d+(\.\d{1,2})?$/.test(raw)&&Number.isSafeInteger(cents(+raw));
+ const target=valid?cents(+raw):base;
+ return {base,target,valid,delta:target-base};
+}
+function paint(){
+ const {base,delta}=totals();
+ $('base').textContent=money(base/100);
+ $('delta').textContent=(delta>0?'+':'')+money(delta/100);
+ $('why').hidden=Math.abs(delta)<=10;
+ $('saveBtn').disabled=busy;
+}
+let busy=false;
+$('target').oninput=renderItems;
+$('reconcile').ontoggle=()=>{if(!$('reconcile').open)clearMatch();renderItems()};
+for(const k of ['discount','discountPercent'])$(k).onblur=()=>{if($(k).value!==''&&Number($(k).value)===0)$(k).value=''};
+async function review(){
+ const {base,target,valid,delta}=totals();
+ if($('product').value||window.bbPurchaseEditIndex>=0)return alert('Add or cancel the open product first.');
+ if($('reconcile').open&&(!valid||target<=0))return alert('Enter a positive supplier total with up to two decimals.');
+ if(!/^([0-9]+(\.\d{1,2})?|\.\d{1,2})?$/.test($('discount').value)||num($('discount').value)>cents(bbPurchaseSubtotal())/100||!/^([0-9]+(\.\d+)?|\.\d+)?$/.test($('discountPercent').value)||num($('discountPercent').value)>100)return alert('Check discount.');
+ if(Math.abs(delta)>10&&!$('reason').value.trim())return alert('Enter a reason for the adjustment.');
+ if(!date.value)return alert('Choose a purchase date.');
+ const msg=[dateLabel(),$('client').selectedOptions[0].textContent+' · '+$('clientInvoiceNumber').value,
+ ...items.map(p=>p.productName+'  '+p.qty+' × '+p.unitPrice+' + '+p.promotionQty+' promo'),
+ 'Discount '+money(num($('discount').value)),'Calculated '+money(base/100),'Adjustment '+money(delta/100)+' '+$('reason').value.trim(),
+ $('paymentType').value+' · '+$('currency').value+' '+money(target/100),'Complete purchase?'].join('\n');
+ const dialog=document.createElement('dialog');
+ dialog.innerHTML='<h2>Review purchase</h2><div id="check"></div><form method="dialog" class="actions"><button value="cancel" class="secondary">Back</button><button class="primary" value="ok">Complete purchase</button></form>';
+ dialog.querySelector('#check').textContent=msg;
+ if(Math.abs(delta)>10){
+   const confirmBox=document.createElement('label');
+   confirmBox.innerHTML='<input type="checkbox" required style="min-height:0;width:auto"> I confirm this adjustment to inventory cost';
+   dialog.querySelector('form').before(confirmBox);
+   const ok=dialog.querySelector('[value=ok]');ok.disabled=true;
+   confirmBox.onchange=e=>ok.disabled=!e.target.checked;
+ }
+ document.body.append(dialog);dialog.showModal();
+ await new Promise(done=>dialog.onclose=done);dialog.remove();
+ if(dialog.returnValue!=='ok')return;
+ return {supplierTotal:valid?target/100:null,calculatedTotal:base/100,adjustmentReason:valid?$('reason').value.trim():'',adjustmentConfirmed:true};
+}
+function dateLabel(){
+ const iso=$('purchaseDate').value;
+ const [year,month,day]=iso.split('-');
+ return iso?day+'-'+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[Number(month)-1])+'-'+year:'Choose date';
+}
+const date=$('purchaseDate');
+date.insertAdjacentHTML('afterend','<button id="dateLabel" type="button" class="secondary"></button>');
+$('dateLabel').onclick=()=>{try{date.showPicker()}catch(e){date.focus()}};
+const fold=document.createElement('button');
+fold.id='fold';fold.className='secondary';info.prepend(fold);
+fold.onclick=()=>info.classList.toggle('folded');
+const dock=document.createElement('button');dock.id='dock';dock.className='primary';
+one('.page').append(dock);
+dock.onclick=()=>summary.scrollIntoView({block:'start',behavior:'smooth'});
+new IntersectionObserver(([s])=>dock.hidden=s.isIntersecting).observe(summary);
+function header(){
+ $('dateLabel').textContent=dateLabel();
+ fold.textContent=($('client').selectedOptions[0]?.textContent||'Purchase information')+' · '+dateLabel()+' ▾';
+ dock.textContent='Review totals   ·   '+$('currency').value+' '+$('grandTotal').textContent;
+}
+date.onchange=header;header();
+$('client').addEventListener('change',header);
+$('openLine').addEventListener('click',()=>{if($('client').value)info.classList.add('folded')});
 load();
+</script>
 
-</script>
-<script id="bbPurchaseCalculatorFlowScript">
-/* BIG BROTHER · Calculator-style Purchase Product Picker · 02-Nov-2026.
-   Uses purchase catalog already loaded by the existing approved RPC.
-   Does not change stock source, promotion handling, discounts or payment RPC.
- */
-(function(){
-'use strict';
-if(window.BBPurchaseCalculatorFlowV1)return;
-const $=id=>document.getElementById(id);
-const escapeHtml=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const fmtPrice=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
-let search, tiles, count, entry, selection, selectedName, selectedSub, listCount, help;
-function list(){try{return Array.isArray(catalog)?catalog:[]}catch(_){return []}}
-function cart(){try{return Array.isArray(items)?items:[]}catch(_){return []}}
-function selectedCode(){return String($('product')?.value||'')}
-function activeProduct(){return list().find(p=>String(p.productCode)===selectedCode())}
-function blurSafe(el){try{el.blur()}catch(_){}}
-function focusSafe(el){
- if(!el)return;
- try{el.focus({preventScroll:true})}catch(_){try{el.focus()}catch(_){}}
-}
-function renderProducts(){
- if(!tiles)return;
- const products=list();
- const query=String(search?.value||'').trim().toLocaleLowerCase();
- const shown=products.filter(p=>String(p.productName||'').toLocaleLowerCase().includes(query)||String(p.productCode||'').toLocaleLowerCase().includes(query));
- if(count)count.textContent=products.length ? (shown.length+' of '+products.length+' products'):'Select a supplier first';
- if(!products.length){
-   tiles.innerHTML='<div class="bb-pick-empty">Select Client / Supplier above to load its product catalog.</div>';
-   return;
- }
- if(!shown.length){
-   tiles.innerHTML='<div class="bb-pick-empty">No matching products. Try a different name or product code.</div>';
-   return;
- }
- const current=selectedCode();
- const symbol=String($('currency')?.value||'USD').toUpperCase()==='KHR'?'៛':'$';
- tiles.innerHTML=shown.map(p=>{
-   const code=String(p.productCode||''),name=String(p.productName||code);
-   return '<button type="button" class="bb-pick-tile'+(current===code?' active':'')+'" data-bb-product="'+escapeHtml(code)+'" aria-pressed="'+(current===code?'true':'false')+'" title="'+escapeHtml(name)+'">'+
-    '<span class="bb-pick-name">'+escapeHtml(name)+'</span>'+
-    '<span class="bb-pick-foot"><span>'+escapeHtml(code)+'</span><b>'+symbol+fmtPrice(p.purchasePrice)+'</b></span></button>';
- }).join('');
-}
-function showSelection(){
- if(!entry||!selection)return;
- const p=activeProduct();
- const editing=Number.isInteger(window.bbPurchaseEditIndex)&&window.bbPurchaseEditIndex>=0;
- if(!p){
-   entry.hidden=true;selection.hidden=true;
-   entry.classList.remove('bb-editing');
-   return;
- }
- entry.hidden=false;selection.hidden=false;
- entry.classList.toggle('bb-editing',editing);
- if(selectedName)selectedName.textContent=(editing?'Editing line #'+(window.bbPurchaseEditIndex+1)+' · ':'')+String(p.productName||'Product');
- if(selectedSub)selectedSub.textContent='Purchase Qty → Supplier Price → Enter to '+(editing?'save changes':'add line')+'. Promotion Qty is optional.';
- if(help)help.textContent=editing?'Editing an existing line; Cancel keeps that line unchanged.':'Same product can be added again as a separate purchase line, even at the same price.';
- if($('addBtn'))$('addBtn').textContent=editing?'Save Line Changes':'+ Add Line';
- renderProducts();
-}
-function choose(code){
- const selector=$('product');
- if(!selector||!list().some(p=>String(p.productCode)===String(code)))return;
- selector.value=String(code);
- if(typeof productChanged==='function')productChanged();
- else showSelection();
- focusSafe($('qty'));
- const qty=$('qty');
- try{qty?.select()}catch(_){}
-}
-function cancelEdit(){
- window.bbPurchaseEditIndex=-1;
- if(typeof clearProductEntry==='function')clearProductEntry(true);
- if(typeof renderItems==='function')renderItems();
- showSelection();renderProducts();
-}
-function afterAdd(){
- if(search)search.value='';
- showSelection();
- renderProducts();refreshCounts();
- // Desktop calculator rhythm: next click or type can choose the next product.
- if(!matchMedia('(pointer:coarse)').matches)focusSafe(search);
-}
-function startEdit(){
- if(!entry)return;
- showSelection();
- try{entry.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}
- focusSafe($('qty'));
- try{$('qty')?.select()}catch(_){}
-}
-function afterReset(){
- if(search)search.value='';
- showSelection();renderProducts();refreshCounts();
-}
-function refreshCounts(){
- if(listCount)listCount.textContent=cart().length+' line'+(cart().length===1?'':'s')+' · Duplicate products allowed';
-}
-function boot(){
- const host=document.querySelector('.addline');
- if(!host||$('bbPurchasePicker'))return;
- entry=host;entry.id='purchaseEntry';entry.classList.add('bb-purchase-entry');entry.hidden=true;
- const picker=document.createElement('div');picker.id='bbPurchasePicker';picker.className='bb-purchase-picker';
- picker.innerHTML='<div class="bb-pick-top"><strong>1 · Select a product</strong><small id="bbPurchaseProductCount">Select a supplier first</small></div>'+
- '<label class="bb-pick-search" aria-label="Search supplier products">'+
- '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.3"></circle><path d="m16.4 16.4 5 5"></path></svg>'+
- '<input type="search" id="bbPurchaseProductSearch" placeholder="Search products by name or code…" autocomplete="off" aria-label="Search products"></label>'+
- '<div id="bbPurchaseTiles" class="bb-pick-tiles" role="group" aria-label="Supplier products"></div>';
- host.before(picker);
- const strip=document.createElement('div');strip.id='bbPurchaseSelection';strip.className='bb-pick-selection';strip.hidden=true;
- strip.innerHTML='<div><strong id="bbPurchaseSelectedName"></strong><small id="bbPurchaseSelectedSub" style="display:block;margin-top:3px"></small></div><button type="button" id="bbPurchaseCancel">Cancel</button>';
- host.before(strip);
- const helper=document.createElement('div');helper.id='bbPurchaseEditHelp';helper.className='bb-purchase-help';
- helper.textContent='Same product can be added again as a separate purchase line.';
- host.after(helper);
- const table=host.parentElement?.querySelector('.tablewrap');
- if(table){
-  const header=document.createElement('div');header.className='bb-purchase-list-title';
-  header.innerHTML='<span>2 · Purchase lines</span><span id="bbPurchaseLineCount" class="bb-line-count">0 lines</span>';
-  table.before(header);
- }
- search=$('bbPurchaseProductSearch');tiles=$('bbPurchaseTiles');count=$('bbPurchaseProductCount');
- selection=strip;selectedName=$('bbPurchaseSelectedName');selectedSub=$('bbPurchaseSelectedSub');
- listCount=$('bbPurchaseLineCount');help=helper;
- search.addEventListener('input',renderProducts);
- search.addEventListener('keydown',event=>{
-  if(event.key!=='Enter')return;
-  const visible=tiles.querySelectorAll('button[data-bb-product]');
-  if(visible.length===1){event.preventDefault();choose(visible[0].dataset.bbProduct)}
- });
- tiles.addEventListener('click',event=>{
-  const btn=event.target.closest('button[data-bb-product]');
-  if(btn)choose(btn.dataset.bbProduct);
- });
- $('bbPurchaseCancel').addEventListener('click',cancelEdit);
- // Calculator shortcut: Enter on Qty -> Price, Enter on Price -> add/save.
- $('qty')?.addEventListener('keydown',event=>{
-   if(event.key!=='Enter'||event.isComposing)return;
-   event.preventDefault();focusSafe($('price'));try{$('price')?.select()}catch(_){}
- });
- $('price')?.addEventListener('keydown',event=>{
-   if(event.key!=='Enter'||event.isComposing)return;
-   event.preventDefault();$('addBtn')?.click();
- });
- $('promotionQty')?.addEventListener('keydown',event=>{
-   if(event.key!=='Enter'||event.isComposing)return;
-   event.preventDefault();focusSafe($('price'));try{$('price')?.select()}catch(_){}
- });
- renderProducts();refreshCounts();showSelection();
-}
-const api={renderProducts,showSelection,afterAdd,startEdit,afterReset,refreshCounts};
-window.BBPurchaseCalculatorFlowV1=api;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-})();
-</script>
 
 <script id="bb-ios-purchase-decimal-v1">
 (function(){
@@ -3014,3 +3033,4 @@ else start();
 </script>
 </body>
 </html>
+
