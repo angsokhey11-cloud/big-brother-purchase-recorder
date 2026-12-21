@@ -369,9 +369,26 @@ input:focus,select:focus{outline:2px solid #3974f6}
 .addline>div{min-width:0}.addline>div:first-child{position:relative}
 .addline>div:nth-child(5),.addline>div:nth-child(6){display:none}
 #preview{grid-column:1/-1;color:#087444;font-weight:700}
-#options{position:absolute;top:100%;z-index:10;background:white;max-height:225px;overflow:auto;width:100%;box-shadow:0 8px 22px #142c5133}
-#options button{display:block;text-align:left;background:white;color:#152e52;width:100%;border-radius:0}
-#options button.chosen,#options button:hover{background:#dceaff}
+#options{position:absolute;top:100%;z-index:10;background:#fff;max-height:225px;overflow:auto;width:100%;box-sizing:border-box;container-type:inline-size;border:1px solid #dbe4ee;border-radius:8px;box-shadow:0 8px 22px #142c5126}
+#options:empty{display:none}
+#options button{appearance:none;display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,34%);align-items:center;gap:8px;text-align:left;background:#fff;color:#243b53;width:100%;min-height:38px;padding:9px 12px;border:0;border-bottom:1px solid #e7edf3;border-radius:0;box-shadow:none;font-size:0.875rem;font-weight:400;line-height:1.35}
+#options button:last-child{border-bottom:0}
+#options .picker-number{color:#718398;text-align:center;font-variant-numeric:tabular-nums;font-size:0.75rem}
+#options .picker-name{min-width:0;overflow-wrap:anywhere;font-weight:500}
+#options .picker-code{color:#64778d;text-align:right;font-size:0.75rem;overflow-wrap:anywhere}
+#options button.chosen,#options button:hover{background:#eaf2ff}
+#options button:focus-visible{outline:2px solid #3675d7;outline-offset:-2px}
+#options p{margin:0;padding:12px;color:#64778d;font-size:0.875rem}
+@container (max-width:280px){
+ #options button{grid-template-columns:1.7rem minmax(0,1fr);gap:2px 8px;min-height:44px;padding:8px 10px}
+ #options .picker-number{grid-row:1 / span 2}
+ #options .picker-code{grid-column:2;text-align:left}
+}
+@media(max-width:480px){
+ #options button{grid-template-columns:1.7rem minmax(0,1fr);gap:2px 8px;min-height:44px;padding:8px 10px}
+ #options .picker-number{grid-row:1 / span 2}
+ #options .picker-code{grid-column:2;text-align:left}
+}
 .tablewrap{margin:14px 0}table{min-width:0;width:100%}
 th,td{padding:10px 6px;white-space:normal;font-size:13px;text-align:right}
 td:nth-child(2),th:nth-child(2){text-align:left;overflow-wrap:anywhere}
@@ -2841,7 +2858,7 @@ let selected=0, matches=[];
 function list(){
  selected=0;
  matches=catalog.filter(p=>(p.productName+' '+p.productCode).toLowerCase().includes(find.value.trim().toLowerCase()));
- opts.innerHTML=matches.map((p,i)=>'<button data-index="'+i+'">'+esc(p.productName)+' · '+esc(p.productCode)+'</button>').join('')||'<p> '+($('client').value?'No matching products':'Choose a supplier first')+'</p>';
+ opts.innerHTML=matches.map((p,i)=>'<button type="button" data-index="'+i+'"><span class="picker-number">'+(i+1)+'</span><span class="picker-name">'+esc(p.productName)+'</span><span class="picker-code">'+esc(p.productCode)+'</span></button>').join('')||'<p> '+($('client').value?'No matching products':'Choose a supplier first')+'</p>';
  highlight();
 }
 function highlight(){
@@ -2853,7 +2870,7 @@ function pick(i){
  $('product').value=p.productCode;productChanged();find.value=p.productName;
  opts.replaceChildren();$('qty').focus();$('qty').select();preview();
 }
-opts.onclick=e=>pick(+e.target.dataset.index);
+opts.onclick=e=>{const row=e.target.closest('button[data-index]');if(row&&opts.contains(row))pick(+row.dataset.index)};
 find.onclick=()=>{if(!opts.childElementCount)list()};
 find.onfocus=()=>{find.select();list()};
 find.oninput=()=>{$('product').value='';list()};
